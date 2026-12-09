@@ -1,6 +1,6 @@
 {
   "name": "test-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A tiny version probe skill for project-scope auto-update testing",
   "author": {
     "name": "bawoowow-hue"
