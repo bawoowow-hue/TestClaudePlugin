@@ -1,0 +1,16 @@
+{
+  "name": "test-marketplace",
+  "owner": {
+    "name": "bawoowow-hue"
+  },
+  "metadata": {
+    "description": "Minimal marketplace for testing Claude Code project-scope plugin auto-updates"
+  },
+  "plugins": [
+    {
+      "name": "test-plugin",
+      "source": "./plugins/test-plugin",
+      "description": "A tiny version probe skill for project-scope auto-update testing"
+    }
+  ]
+}
