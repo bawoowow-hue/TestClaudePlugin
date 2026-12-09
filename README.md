@@ -1,19 +1,22 @@
 # Claude Code Project-Scope Plugin Auto-Update Test
 
-This repository is a minimal Claude Code marketplace used to test whether a plugin installed with **project scope** is refreshed automatically when the marketplace plugin changes.
+This repository is a minimal Claude Code marketplace used to test whether a plugin installed with **project scope** is refreshed automatically when the marketplace changes.
 
-## Test design
+## Test fixture
 
 - Marketplace: `test-marketplace`
 - Plugin: `test-plugin`
-- Initial plugin version: `1.0.0`
-- Update plugin version: `1.0.1`
-- Consumer installation scope: `project`
-- Marketplace auto-update: enabled in each consumer repository's `.claude/settings.json`
+- Initial version: `1.0.0`
+- Updated version: `1.0.1`
+- Consumer install scope: `project`
+- Auto-update: enabled
+- Test branch: `auto-update-test`
 
-## Consumer repository setup
+The `auto-update-test` branch currently points to the complete **1.0.0** fixture. The default `main` branch contains **1.0.1**. For a controlled test, first install from the test branch, then move that branch to the 1.0.1 commit after the consumer confirms installation.
 
-In a separate test repository, add this to `.claude/settings.json`:
+## 1. Configure a separate consumer repository
+
+In a different Git repository (not this marketplace repository), create `.claude/settings.json`:
 
 ```json
 {
@@ -21,7 +24,8 @@ In a separate test repository, add this to `.claude/settings.json`:
     "test-marketplace": {
       "source": {
         "source": "github",
-        "repo": "bawoowow-hue/TestClaudePlugin"
+        "repo": "bawoowow-hue/TestClaudePlugin",
+        "ref": "auto-update-test"
       },
       "autoUpdate": true
     }
@@ -29,34 +33,42 @@ In a separate test repository, add this to `.claude/settings.json`:
 }
 ```
 
-Then, from that consumer repository, run once:
+Accept the workspace trust prompt when Claude Code opens this consumer repository.
+
+## 2. Install once at project scope
+
+From the consumer repository directory, run:
 
 ```bash
 claude plugin install test-plugin@test-marketplace --scope project
 ```
 
-This is a one-time project-scope installation. Do not use `--scope user`.
+Do not use `--scope user`. This is the only manual installation command required for the test.
 
-## Verify the initial version
+Start a new Claude Code session and invoke the `auto-update-probe` skill. Expected result:
 
-Start a new Claude Code session in the consumer repository and ask:
+- Plugin manifest version: `1.0.0`
+- Skill marker: `PLUGIN_PAYLOAD_VERSION: 1.0.0`
 
-`What version does the test-plugin auto-update probe skill report?`
+## 3. Advance the test branch
 
-Expected before the update: `1.0.0`.
+After the 1.0.0 installation is confirmed, the maintainer moves `auto-update-test` to the 1.0.1 commit (the same 1.0.1 payload currently on `main`).
 
-## Verify the update
+Do not run `claude plugin update` or another install command in the consumer repository.
 
-After the marketplace repository advances to plugin version `1.0.1`:
+## 4. Observe automatic update
 
-1. Keep the consumer repository's `autoUpdate: true` setting unchanged.
-2. Do not run `claude plugin update` or another install command.
-3. Start a new Claude Code session and allow the marketplace auto-update check to run.
-4. Inspect the installed plugin version and ask the skill for its reported version.
-5. Record whether the project-scope installation changed to `1.0.1` without a manual update command.
+Start a fresh Claude Code session in the consumer repository and allow the automatic marketplace update check to run. Then invoke `auto-update-probe` again.
 
-If the current session had already loaded the old skill, start a fresh session or reload plugins before checking the skill content. This distinguishes download/update behavior from session-level skill loading.
+Expected if automatic update works:
+
+- Plugin manifest version: `1.0.1`
+- Skill marker: `PLUGIN_PAYLOAD_VERSION: 1.0.1`
+
+Also inspect the local installed plugin metadata and cache. Record whether the project-scope installed version changed without a manual update command.
+
+If the current session loaded the old skill, use a fresh session or `/reload-plugins` before checking. A fresh session distinguishes plugin payload refresh from already-loaded skill content.
 
 ## Important
 
-This repository supplies the marketplace and plugin payload. The actual auto-update behavior must be observed in a real Claude Code installation. A GitHub commit by itself cannot prove that a consumer client performed a background update.
+GitHub commits alone cannot prove that Claude Code performed a background update. The result must be observed in a real Claude Code client. If the payload remains at 1.0.0 after the documented auto-update window, record the installed metadata and Claude Code version; do not manually update before collecting evidence.
