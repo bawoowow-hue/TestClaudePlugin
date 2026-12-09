@@ -9,12 +9,12 @@ This skill is part of the Claude Code project-scope auto-update test plugin.
 
 ## Installed payload marker
 
-**PLUGIN_PAYLOAD_VERSION: 1.0.0**
+**PLUGIN_PAYLOAD_VERSION: 1.0.1**
 
 When asked for the plugin payload version, report exactly:
 
 - Plugin: `test-plugin`
-- Plugin manifest version: `1.0.0`
-- Skill payload marker: `PLUGIN_PAYLOAD_VERSION: 1.0.0`
+- Plugin manifest version: `1.0.1`
+- Skill payload marker: `PLUGIN_PAYLOAD_VERSION: 1.0.1`
 
 Do not infer that an update happened merely because the marketplace repository has a newer commit. Report only the marker in this installed skill file.
